@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Cars – Ride On</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+<style>
+/* Cars Page Specific Styles */
+.car-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 40px;
+}
+.car-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(16,36,55,0.06);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+}
+.car-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+.car-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(16,36,55,0.10);
+}
+.car-info {
+    padding: 12px;
+    text-align: center;
+}
+.car-info h3 {
+    color: var(--primary);
+    margin-bottom: 6px;
+}
+.car-info p {
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+.car-info .btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+    text-decoration: none;
+}
+.car-info .btn:hover {
+    background: var(--primary-hover);
+}
+.filter-buttons {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.filter-buttons button {
+    padding: 10px 16px;
+    margin: 5px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    background: var(--primary);
+    color: #fff;
+    transition: 0.2s;
+}
+.filter-buttons button.active,
+.filter-buttons button:hover {
+    background: var(--primary-hover);
+}
+</style>
+</head>
+<body>
+
+<!-- Top Navbar -->
+<nav>
+    <div class="logo">
+        <img src="logo/bb.png" alt="Ride On Logo" class="logo-img">
+    </div>
+    <span class="hamburger" onclick="toggleMenu()">☰</span>
+    <ul id="nav-menu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="find-bus.html">Find Bus</a></li>
+        <li><a href="bus.html">Available Buses</a></li>
+        <li><a href="payment.html">Make a Payment</a></li>
+        <li><a href="promotions.html">Promotions</a></li>
+        <li><a href="reviews.html">Reviews</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+    <h1>Our Cars</h1>
+
+    <div class="filter-buttons">
+        <button class="filter-btn active" data-category="all">All</button>
+        <button class="filter-btn" data-category="suv">City/Urban Buses</button>
+        <button class="filter-btn" data-category="sedan">Tourist/Charter Buses</button>
+        <button class="filter-btn" data-category="sports">Shuttle Buses:</button>
+    </div>
+
+    <div class="car-grid">
+        <div class="car-card" data-category="urban" data-bus='{"name":"URBAN BUSES","owner":"Urban Owner","route":"City Center","price":"10","currency":"USD"}'>
+          <img src="logo/BK.jpg" alt="Logo">
+            <div class="car-info">
+                <h3>URBAN BUSES </h3>
+                <p>Designed for short-distance travel within cities.</p>
+                <button class="btn book-btn">Book Now</button>
+            </div>
+        </div>
+
+        <div class="car-card" data-category="Tourist" data-bus='{"name":"TOUR BUSES","owner":"Tour Owner","route":"Sightseeing Route","price":"50","currency":"USD"}'>
+         <img src="logo/u1.jpg" alt="Logo">
+            <div class="car-info">
+                <h3>TOUR BUSES </h3>
+                <p>Used for sightseeing, tours, or private trips.</p>
+                <button class="btn book-btn">Book Now</button>
+            </div>
+        </div>
+
+        <div class="car-card" data-category="shuttle" data-bus='{"name":"SHUTTLE BUSES","owner":"Shuttle Owner","route":"Airport","price":"20","currency":"USD"}'>
+          <img src="logo/S1.avif" alt="Audi R8">
+            <div class="car-info">
+                <h3>SHUTTLE BUSES </h3>
+                <p>Small or medium-sized buses used for short trips</p>
+                <button class="btn book-btn">Book Now</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleMenu() {
+    document.getElementById("nav-menu").classList.toggle("show");
+}
+
+// Filter Cars
+const filterButtons = document.querySelectorAll('.filter-btn');
+const carCards = document.querySelectorAll('.car-card');
+filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelector('.filter-btn.active').classList.remove('active');
+        btn.classList.add('active');
+        const category = btn.dataset.category;
+        carCards.forEach(card => {
+            card.style.display = (category === 'all' || card.dataset.category === category) ? 'block' : 'none';
+        });
+    });
+});
+
+// Booking functionality
+const bookButtons = document.querySelectorAll('.book-btn');
+bookButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const card = btn.closest('.car-card');
+        const bus = JSON.parse(card.dataset.bus);
+        const userName = localStorage.getItem('userName') || 'Guest';
+        const date = new Date().toLocaleDateString();
+
+        let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+        bookings.push({ user: userName, busName: bus.name, owner: bus.owner, route: bus.route, price: bus.price, currency: bus.currency, date });
+        localStorage.setItem('bookings', JSON.stringify(bookings));
+
+        alert(`Booking confirmed for ${bus.name}`);
+        window.location.href = "my-bookings.html";
+    });
+});
+</script>
+
+</body>
+</html>

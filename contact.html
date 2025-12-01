@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Owner – Ride On</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { font-family: 'Poppins', sans-serif; margin:0; padding:0; background:#f4f4f4; }
+.container { max-width: 600px; margin: 40px auto; padding: 20px; background: #fff; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.topbar { background: #0059ff; color: #fff; padding: 12px 20px; text-align: center; font-size: 20px; position: sticky; top:0; z-index:100; }
+.content-section { margin-bottom: 20px; }
+h2 { margin-bottom: 10px; color: #0059ff; }
+form input, form textarea { width: 100%; padding: 10px; margin: 8px 0; border-radius: 6px; border: 1px solid #ccc; }
+form button { padding: 10px 16px; border: none; border-radius: 6px; background: #28a745; color: #fff; font-weight: bold; cursor: pointer; }
+form button:hover { background: #218838; }
+#msg { color: green; margin-top: 8px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <h1>Contact Bus Owner</h1>
+</header>
+
+<div class="container">
+
+    <!-- Contact Form -->
+    <section class="content-section">
+        <h2>Send a Message</h2>
+        <form id="contactForm">
+            <input type="text" id="userName" placeholder="Your Name" required>
+            <input type="email" id="userEmail" placeholder="Your Email" required>
+            <input type="text" id="busName" placeholder="Bus Name" readonly>
+            <input type="text" id="ownerName" placeholder="Owner Name" readonly>
+            <textarea id="message" placeholder="Your message" rows="4" required></textarea>
+            <button type="submit">Send Message</button>
+            <p id="msg"></p>
+        </form>
+    </section>
+
+    <!-- Support Info -->
+    <section class="content-section">
+        <h2>Other Support</h2>
+        <ul>
+            <li><strong>Email:</strong> jasonowusu8541@gmail.com</li>
+            <li><strong>WhatsApp:</strong> 0544989627</li>
+            <li><strong>Working Hours:</strong> 8:00 AM – 10:00 PM daily</li>
+        </ul>
+    </section>
+
+</div>
+
+<script>
+// Pre-fill bus and owner if parameters exist
+const params = new URLSearchParams(window.location.search);
+const busName = params.get('busName');
+const ownerName = params.get('owner');
+
+if(busName) document.getElementById('busName').value = busName;
+if(ownerName) document.getElementById('ownerName').value = ownerName;
+
+// Contact form submission
+document.getElementById("contactForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const userName = document.getElementById('userName').value;
+    const userEmail = document.getElementById('userEmail').value;
+    const busName = document.getElementById('busName').value;
+    const ownerName = document.getElementById('ownerName').value;
+    const message = document.getElementById('message').value;
+
+    // Here you can send the message to your backend or email service
+    console.log({userName, userEmail, busName, ownerName, message});
+
+    document.getElementById("msg").innerText = "Message sent successfully!";
+    setTimeout(() => document.getElementById("msg").innerText = "", 4000);
+    e.target.reset();
+});
+</script>
+
+</body>
+</html>

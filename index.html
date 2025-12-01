@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome – Ride On</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+<style>
+/* =========================
+   Fullscreen Header
+========================= */
+#header {
+    width: 100%;
+    height: 100vh;
+    background-image: url("images/bb.png");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    color: #fff;
+}
+
+/* =========================
+   Body & Font
+========================= */
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* =========================
+   Logo
+========================= */
+.logo-img {
+    width: 180px;
+    border-radius: 12px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    object-fit: contain;
+    margin-bottom: 20px;
+}
+
+/* =========================
+   Headings
+========================= */
+h1 { font-size: 60px; margin-top: 20px; }
+h2 { margin-top: 30px; font-size: 22px; }
+
+/* =========================
+   Owner Options Buttons
+========================= */
+.owner-buttons a {
+    display: inline-block;
+    margin: 10px;
+    padding: 14px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    color: #fff;
+    transition: 0.2s;
+}
+.btn-advertise { background: #28a745; }
+.btn-advertise:hover { background: #218838; }
+.btn-find { background: #007bff; }
+.btn-find:hover { background: #0069d9; }
+
+/* =========================
+   Loading Dots Animation
+========================= */
+.loading-dots span {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin: 0 4px;
+    background: #0db531;
+    border-radius: 50%;
+    animation: bounce 1s infinite;
+}
+@keyframes bounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+}
+
+/* =========================
+   Hamburger Nav
+========================= */
+nav {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 999;
+}
+.hamburger {
+    font-size: 32px;
+    cursor: pointer;
+    color: #181616;
+}
+nav ul {
+    list-style: none;
+    padding: 15px;
+    background: rgba(0,0,0,0.85);
+    border-radius: 8px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    position: fixed;
+    top: 70px;
+    right: 20px;
+}
+nav ul.show { max-height: 500px; }
+nav ul li { margin: 12px 0; text-align: right; }
+nav ul li a { color: #fff; text-decoration: none; font-weight: bold; font-size: 18px; transition: 0.2s; }
+nav ul li a:hover { color: #ff004f; }
+
+/* Desktop nav */
+@media (min-width: 769px) {
+    nav ul {
+        display: flex;
+        position: static;
+        max-height: none;
+        flex-direction: row;
+        gap: 20px;
+        background: none;
+        padding: 0;
+    }
+    .hamburger { display: none; }
+}
+
+/* Mobile Adjustments */
+@media (max-width: 600px) {
+    .logo-img { width: 140px; }
+    .owner-buttons a { padding: 12px 16px; font-size: 16px; }
+    .loading-dots span { width: 8px; height: 8px; margin: 0 3px; }
+}
+</style>
+</head>
+
+<body>
+    <div id="header">
+        <!-- Hamburger Nav -->
+        <nav>
+            <span class="hamburger" onclick="toggleMenu()">☰</span>
+            <ul id="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="bus.html">Find Bus</a></li>
+                <li><a href="bus.html">Available Buses</a></li>
+                <li><a href="payment.html">Make a Payment</a></li>
+                <li><a href="promotions.html">Promotions</a></li>
+                <li><a href="reviews.html">Reviews</a></li>
+            </ul>
+        </nav>
+
+        <!-- Splash Content -->
+       
+
+        <h1>Welcome to Ride On</h1>
+
+        <div class="loading-dots">
+            <span></span><span></span><span></span>
+        </div>
+
+        <!-- Owner Options -->
+        <div class="owner-options">
+            <h2>Are you a Bus Owner or Passenger?</h2>
+            <div class="owner-buttons">
+                <a href="advertise.html" class="btn-advertise">Advertise Your Bus</a>
+                <a href="login.html" class="btn-find">Find a Bus</a>
+            </div>
+        </div>
+    </div>
+
+<script>
+// Hamburger menu toggle
+function toggleMenu() {
+    const menu = document.getElementById("nav-menu");
+    menu.classList.toggle("show");
+}
+
+// Auto-redirect after 10 seconds
+setTimeout(() => {
+    window.location.href = "login.html";
+}, 10000);
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+       

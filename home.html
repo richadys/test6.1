@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ride On - Home</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+/* =========================
+   Universal Back Button
+========================= */
+.back-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    padding: 10px 16px;
+    background: #ff004f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 999;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: 0.2s;
+}
+.back-btn:hover { background: #c9003e; }
+
+/* =========================
+   Topbar
+========================= */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: #0059ff;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+}
+.topbar h1 { margin: 0; font-size: 20px; }
+.hamburger {
+    display: none;
+    font-size: 28px;
+    cursor: pointer;
+}
+.topbar-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    transition: max-height 0.4s ease;
+}
+.topbar-buttons button {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
+    background: #ff004f;
+    transition: 0.2s;
+}
+.topbar-buttons button:hover { background: #c9003e; }
+
+/* =========================
+   Bus Cards
+========================= */
+.bus-list {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+}
+.bus-card {
+    background: white;
+    padding: 12px;
+    border-radius: 12px;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    cursor: pointer;
+}
+.bus-card:hover { transform: translateY(-2px); box-shadow: 0 12px 18px rgba(0,0,0,0.15); }
+.bus-card h2 { font-size: 18px; margin: 0 0 6px 0; }
+.bus-card p { font-size: 14px; margin: 3px 0; color: #555; }
+.bus-card button {
+    margin-top: 8px;
+    width: 100%;
+    padding: 8px 0;
+    border: none;
+    border-radius: 6px;
+    background: #28a745;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+.bus-card button:hover { background: #218838; }
+.bus-card.selected { border: 2px solid #0059ff; }
+
+/* =========================
+   Notification Bar
+========================= */
+#notification-bar {
+    display: none;
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #28a745;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 16px;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+/* =========================
+   Responsive
+========================= */
+@media only screen and (max-width: 768px) {
+    .hamburger { display: block; }
+    .topbar-buttons { 
+        flex-direction: column;
+        width: 100%;
+        gap: 6px;
+        margin-top: 10px;
+        display: none;
+    }
+    .bus-card h2 { font-size: 20px; }
+    .bus-card p { font-size: 16px; }
+    .bus-card button { font-size: 16px; padding: 10px 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- Universal Back Button -->
+<button class="back-btn" onclick="goBack()">← Back</button>
+
+<!-- Topbar -->
+<header class="topbar">
+    <h1>Available Buses</h1>
+    <span class="hamburger" onclick="toggleMenu()">☰</span>
+    <div class="topbar-buttons" id="menu">
+        <button onclick="location.href='about.html'">ℹ️ About</button>
+        <button onclick="location.href='contact.html'">📞 Contact</button>
+        <button onclick="location.href='faq.html'">❓ FAQ</button>
+        <button onclick="location.href='reviews.html'">📝 Reviews</button>
+        <button onclick="location.href='notifications.html'">🔔 Notifications</button>
+        <button onclick="location.href='referral.html'">🤝 Referral</button>
+        <button onclick="location.href='nearby.html'">📍 Nearby</button>
+        <button onclick="location.href='payment.html'">💳 Payment</button>
+        <button onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<!-- Bus List -->
+<section class="bus-list" id="bus-list"></section>
+
+<!-- Notification Bar -->
+<div id="notification-bar"></div>
+
+<script src="app.js"></script>
+<script>
+/* =========================
+   Back Button
+========================= */
+function goBack() {
+    if (window.history.length > 1) window.history.back();
+    else window.location.href = "login.html";
+}
+
+/* =========================
+   Mobile Menu Toggle
+========================= */
+function toggleMenu() {
+    const menu = document.getElementById('menu');
+    menu.style.display = (menu.style.display === 'flex') ? 'none' : 'flex';
+}
+
+/* =========================
+   Check Login
+========================= */
+if (!localStorage.getItem("userName")) {
+    window.location.href = "login.html";
+}
+
+/* =========================
+   Load Buses & Notifications
+========================= */
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof loadBuses === 'function') loadBuses();
+    if (typeof showOwnerNotifications === 'function') showOwnerNotifications();
+});
+
+/* =========================
+   Notification Helper
+========================= */
+function showNotification(msg, duration = 3000) {
+    const bar = document.getElementById('notification-bar');
+    bar.textContent = msg;
+    bar.style.display = 'block';
+    bar.style.opacity = 1;
+    setTimeout(() => { bar.style.opacity = 0; setTimeout(()=>bar.style.display='none',300); }, duration);
+}
+</script>
+
+</body>
+</html>

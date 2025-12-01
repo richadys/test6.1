@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment – Ride On</title>
+<link rel="stylesheet" href="contact.css">
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #f4f4f4;
+    margin: 0;
+}
+
+/* Back Button */
+.back-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    padding: 10px 16px;
+    background: #ffc107;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 1000;
+    transition: background 0.2s;
+}
+.back-btn:hover { background: #e0a800; }
+
+/* Container */
+.container {
+    max-width: 500px;
+    margin: 100px auto 20px auto;
+    padding: 16px;
+}
+
+/* Page Header */
+.page-header h1 {
+    text-align: center;
+    color: #ff004f;
+    margin-bottom: 24px;
+}
+
+/* Form Styling */
+form {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+form label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+form input, form select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+form button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.2s;
+}
+form button:hover { background: #218838; }
+
+#msg {
+    margin-top: 12px;
+    font-weight: bold;
+    text-align: center;
+    color: green;
+}
+
+#payment-instruction {
+    margin-top: 12px;
+    padding: 12px;
+    background: #f0f0f0;
+    border-radius: 6px;
+    display: none;
+    font-weight: bold;
+    text-align: center;
+}
+
+#extra-input {
+    margin-top: 12px;
+    display: none;
+}
+
+/* Responsive */
+@media(max-width:480px){
+    .container { margin: 120px 10px 20px 10px; }
+}
+</style>
+</head>
+<body>
+
+<a href="home.html" class="back-btn">← Back</a>
+
+<header class="page-header">
+    <h1>💳 Payment</h1>
+</header>
+
+<div class="container">
+    <form id="payment-form">
+        <label for="bus-select">Select Bus</label>
+        <select id="bus-select" required>
+            <option value="">-- Select Bus --</option>
+        </select>
+
+        <label for="amount">Amount</label>
+        <input type="number" id="amount" placeholder="Amount" readonly required>
+
+        <label for="method">Payment Method</label>
+        <select id="method" required>
+            <option value="">-- Select Payment Method --</option>
+            <option value="mobile-money">Mobile Money</option>
+            <option value="bank">Bank Transfer</option>
+            <option value="cash">Cash</option>
+            <option value="cheque">Cheque</option>
+        </select>
+
+        <div id="payment-instruction"></div>
+        <input type="text" id="extra-input" placeholder="">
+        <button type="submit">Pay Now</button>
+        <p id="msg"></p>
+    </form>
+</div>
+
+<script>
+// Example bus data (could be loaded from localStorage or API)
+const buses = [
+    { name: "VIP Express", price: 100 },
+    { name: "City Connect", price: 70 },
+    { name: "STC Deluxe", price: 120 }
+];
+
+// Populate bus dropdown
+const busSelect = document.getElementById('bus-select');
+buses.forEach(bus => {
+    const option = document.createElement('option');
+    option.value = bus.price;
+    option.textContent = `${bus.name} - ${bus.price} GHC`;
+    option.dataset.busName = bus.name;
+    busSelect.appendChild(option);
+});
+
+// Auto-fill amount when bus selected
+busSelect.addEventListener('change', () => {
+    document.getElementById('amount').value = busSelect.value || '';
+});
+
+// Payment method handling
+const methodSelect = document.getElementById('method');
+const instructionDiv = document.getElementById('payment-instruction');
+const extraInput = document.getElementById('extra-input');
+
+methodSelect.addEventListener('change', () => {
+    const method = methodSelect.value;
+    instructionDiv.style.display = 'block';
+    extraInput.style.display = 'none';
+    extraInput.value = '';
+
+    switch(method){
+        case 'mobile-money':
+            instructionDiv.innerHTML = 'Send payment to <strong>0544989627</strong> and enter your number below';
+            extraInput.placeholder = 'Your Mobile Money Number';
+            extraInput.style.display = 'block';
+            break;
+        case 'bank':
+            instructionDiv.innerHTML = 'Transfer to Bank Account: <strong>1234567890</strong> and enter your account number below';
+            extraInput.placeholder = 'Your Bank Account Number';
+            extraInput.style.display = 'block';
+            break;
+        case 'cash':
+            instructionDiv.innerHTML = 'Pay the amount in cash at the bus station';
+            break;
+        case 'cheque':
+            instructionDiv.innerHTML = 'Pay using a cheque at the bus station';
+            break;
+        default:
+            instructionDiv.style.display = 'none';
+            break;
+    }
+});
+
+// Form submission
+document.getElementById('payment-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    const busOption = busSelect.selectedOptions[0];
+    const busName = busOption.dataset.busName;
+    const amount = parseFloat(document.getElementById('amount').value);
+    const method = methodSelect.value;
+    const extra = extraInput.value.trim();
+
+    if(!busName){
+        alert('Please select a bus.');
+        return;
+    }
+
+    if((method === 'mobile-money' || method === 'bank') && extra === ''){
+        alert('Please enter your number/account for verification.');
+        return;
+    }
+
+    if(isNaN(amount) || amount <= 0){
+        alert('Invalid amount.');
+        return;
+    }
+
+    document.getElementById('msg').textContent = `Payment of ${amount} GHC via ${method} for ${busName} successful!`;
+    this.reset();
+    instructionDiv.style.display = 'none';
+    extraInput.style.display = 'none';
+});
+</script>
+
+</body>
+</html>

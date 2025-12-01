@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ – Ride On</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mobile.css">
+<style>
+/* Back button styling */
+.back-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    padding: 10px 18px;
+    background: #ff004f;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+    z-index: 1000;
+    transition: background 0.3s;
+}
+.back-btn:hover { background: #c9003e; }
+
+/* Page header */
+.page-header {
+    text-align: center;
+    margin: 100px 0 40px;
+    color: #080808;
+}
+.page-header h1 {
+    font-size: 36px;
+    font-weight: 600;
+}
+
+/* FAQ section */
+.content-section {
+    max-width: 800px;
+    margin: 0 auto 50px;
+    padding: 0 20px;
+    color: #262626;
+}
+.faq-item {
+    background: #fff0f5;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+.faq-item:hover { background: #ffe6f2; }
+.faq-item h2 {
+    font-size: 20px;
+    margin: 0;
+    color: #ff004f;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.faq-item p {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-top: 10px;
+    display: none;
+}
+.faq-item.active p {
+    display: block;
+}
+.faq-item h2::after {
+    content: "➕";
+    font-size: 20px;
+    transition: transform 0.3s;
+}
+.faq-item.active h2::after {
+    content: "➖";
+    transform: rotate(180deg);
+}
+</style>
+</head>
+
+<body>
+
+<!-- Universal Back Button -->
+<a href="home.html" class="back-btn">← Back</a>
+
+<!-- Page Header -->
+<header class="page-header">
+    <h1>Frequently Asked Questions</h1>
+</header>
+
+<!-- FAQ Content -->
+<div class="content-section">
+    <div class="faq-item">
+        <h2>❓ How do I book a bus?</h2>
+        <p>Search for your destination, choose a bus, and click the <strong>Book Now</strong> button.</p>
+    </div>
+
+    <div class="faq-item">
+        <h2>📱 Does this work on all devices?</h2>
+        <p>Yes! The platform is optimized for mobile, tablet, and desktop use.</p>
+    </div>
+
+    <div class="faq-item">
+        <h2>💰 How can I pay?</h2>
+        <p>Payments are handled by the bus company directly.</p>
+    </div>
+
+    <div class="faq-item">
+        <h2>🚌 Can I cancel a booking?</h2>
+        <p>Yes. Go to <strong>My Bookings</strong>, select the booking, and press <strong>Cancel</strong>.</p>
+    </div>
+</div>
+
+<script>
+// Toggle FAQ answers
+const faqItems = document.querySelectorAll('.faq-item');
+faqItems.forEach(item => {
+    item.addEventListener('click', () => {
+        item.classList.toggle('active');
+    });
+});
+</script>
+
+</body>
+</html>

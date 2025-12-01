@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bus Owner Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<style>
+    body { font-family: 'Poppins', sans-serif; background: #f4f4f4; margin:0; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; background:#0059ff; color:#fff; padding:12px 20px; position:sticky; top:0; z-index:100; }
+    .topbar h1 { margin:0; font-size:20px; }
+    .topbar-buttons button { margin-left:8px; padding:6px 12px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; color:#fff; }
+    .logout-btn { background:#dc3545; }
+    .logout-btn:hover { background:#c82333; }
+    .container { padding:16px; }
+    .page-header h1 { font-size:24px; margin-bottom:16px; }
+    .content-section { margin-bottom:24px; }
+    #owner-notifications p { background:#d1ecf1; padding:8px; border-radius:6px; color:#0c5460; margin:6px 0; display:flex; justify-content:space-between; align-items:center; }
+    .bus-list { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; }
+    .bus-card { background:#fff; border-radius:10px; padding:12px; box-shadow:0 4px 8px rgba(0,0,0,0.1); transition:transform 0.12s ease; }
+    .bus-card:hover { transform:translateY(-2px); }
+    .btn.full { display:block; width:100%; padding:12px; margin-top:8px; background:#28a745; color:white; border:none; border-radius:6px; font-weight:bold; cursor:pointer; }
+    .btn.full:hover { background:#218838; }
+    .contact-user-btn { background:#007bff; margin-left:8px; padding:4px 8px; border-radius:4px; cursor:pointer; color:#fff; border:none; }
+    .contact-user-btn:hover { background:#0069d9; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <h1>Bus Finder - Owner</h1>
+    <div class="topbar-buttons">
+        <button onclick="window.location.href='home.html'">Home</button>
+        <button onclick="window.location.href='about.html'">About</button>
+        <button onclick="window.location.href='contact.html'">Contact</button>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="page-header">
+        <h1>Owner Dashboard</h1>
+    </div>
+
+    <section class="content-section">
+        <h2>🔔 Notifications</h2>
+        <div id="owner-notifications">
+            <p>Loading notifications...</p>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <h2>🚌 Your Buses</h2>
+        <div id="owner-bus-list" class="bus-list">
+            <p>Loading your buses...</p>
+        </div>
+        <button class="btn full" onclick="window.location.href='add-bus.html'">➕ Add New Bus</button>
+    </section>
+
+</div>
+
+<script>
+// Owner session
+const ownerName = localStorage.getItem("userName") || "";
+
+// Logout
+function logout() {
+    localStorage.removeItem("userName");
+    window.location.href = "login.html";
+}
+
+// Show notifications for this owner
+function showOwnerNotifications() {
+    const notificationsDiv = document.getElementById("owner-notifications");
+    const bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+    const ownerBookings = bookings.filter(b => b.owner === ownerName);
+
+    notificationsDiv.innerHTML = "";
+    if(ownerBookings.length === 0){
+        notificationsDiv.innerHTML = "<p>No new bookings.</p>";
+    } else {
+        ownerBookings.forEach(b => {
+            const p = document.createElement("p");
+            p.textContent = `New booking: ${b.busName} by ${b.user} on ${b.date}`;
+            const contactBtn = document.createElement("button");
+            contactBtn.textContent = "Contact User";
+            contactBtn.className = "contact-user-btn";
+            contactBtn.onclick = () => {
+                window.location.href = `contact-user.html?user=${encodeURIComponent(b.user)}&busName=${encodeURIComponent(b.busName)}`;
+            };
+            p.appendChild(contactBtn);
+            notificationsDiv.appendChild(p);
+        });
+    }
+}
+
+// Show owner's buses
+function showOwnerBuses() {
+    const ownerBusList = document.getElementById('owner-bus-list');
+    const allBuses = JSON.parse(localStorage.getItem("buses")) || [];
+    const myBuses = allBuses.filter(bus => bus.owner === ownerName);
+
+    ownerBusList.innerHTML = '';
+    if(myBuses.length === 0){
+        ownerBusList.innerHTML = '<p>You have not added any buses yet.</p>';
+    } else {
+        myBuses.forEach(bus => {
+            const card = document.createElement('div');
+            card.className = 'bus-card';
+            card.innerHTML = `
+                <h3>${bus.name}</h3>
+                <p><strong>Route:</strong> ${bus.route}</p>
+                <p><strong>Price:</strong> ${bus.price} ${bus.currency || ''}</p>
+                <p><strong>Contact:</strong> ${bus.contact || 'Not provided'}</p>
+            `;
+            const viewBookingsBtn = document.createElement('button');
+            viewBookingsBtn.className = "btn full";
+            viewBookingsBtn.textContent = "View Bookings";
+            viewBookingsBtn.onclick = () => {
+                window.location.href = `owner-bookings.html?busName=${encodeURIComponent(bus.name)}`;
+            };
+            card.appendChild(viewBookingsBtn);
+            ownerBusList.appendChild(card);
+        });
+    }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    showOwnerNotifications();
+    showOwnerBuses();
+});
+</script>
+
+</body>
+</html>

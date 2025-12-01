@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bus Reviews & Ratings – Ride On</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* Back Button */
+.back-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    padding: 10px 16px;
+    background: #ffc107;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 1000;
+    transition: background 0.2s;
+}
+.back-btn:hover { background: #e0a800; }
+
+/* Container */
+.container { 
+    padding: 16px; 
+    max-width: 600px; 
+    margin: 100px auto 20px auto; 
+}
+
+/* Page Header */
+.page-header h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #ff004f;
+}
+
+/* Content Sections */
+.content-section {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Form Styling */
+.content-section form input,
+.content-section form textarea,
+.content-section form select {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+.content-section form button {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s;
+}
+.content-section form button:hover { background: #218838; }
+
+/* Reviews display */
+.review-card {
+    border: 1px solid #ddd;
+    padding: 14px;
+    margin: 10px 0;
+    border-radius: 8px;
+    background-color: #fff;
+}
+.review-card strong { font-size: 16px; color: #ff004f; }
+.review-card small { color: #555; display: block; margin-top: 6px; font-size: 12px; }
+.stars {
+    color: #ffc107;
+    font-size: 16px;
+}
+
+/* Responsive */
+@media(max-width: 480px){
+    .container { margin: 120px 10px 20px 10px; }
+}
+</style>
+</head>
+<body>
+
+<a href="home.html" class="back-btn">← Back</a>
+
+<header class="page-header">
+    <h1>📝 Bus Reviews & Ratings</h1>
+</header>
+
+<div class="container">
+    <!-- Review Form -->
+    <section class="content-section">
+        <form id="review-form">
+            <label for="bus-name">Bus Name</label>
+            <input type="text" id="bus-name" placeholder="Enter bus name" required>
+
+            <label for="rating">Rating (1-5)</label>
+            <input type="number" id="rating" min="1" max="5" placeholder="Rate this bus" required>
+
+            <label for="feedback">Feedback</label>
+            <textarea id="feedback" placeholder="Write your review..." rows="4" required></textarea>
+
+            <button type="submit">Submit Review</button>
+            <p id="form-msg" style="color: green; font-weight: bold; margin-top: 8px;"></p>
+        </form>
+    </section>
+
+    <!-- Reviews Display -->
+    <section class="content-section" id="reviews-list">
+        <h2>All Reviews</h2>
+        <p>Loading reviews...</p>
+    </section>
+</div>
+
+<script>
+// Handle review submission
+const reviewForm = document.getElementById('review-form');
+reviewForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const busName = document.getElementById('bus-name').value.trim();
+    const rating = parseInt(document.getElementById('rating').value);
+    const feedback = document.getElementById('feedback').value.trim();
+
+    if(!busName || !feedback || rating < 1 || rating > 5){
+        alert('Please provide valid details.');
+        return;
+    }
+
+    const reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+    reviews.push({ busName, rating, feedback, date: new Date().toLocaleString() });
+    localStorage.setItem('reviews', JSON.stringify(reviews));
+
+    document.getElementById('form-msg').innerText = `Review submitted for ${busName}!`;
+    setTimeout(() => document.getElementById('form-msg').innerText = '', 3000);
+    reviewForm.reset();
+    displayReviews();
+});
+
+// Display reviews
+function displayReviews(){
+    const reviewsList = document.getElementById('reviews-list');
+    const reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+    reviewsList.innerHTML = '<h2>All Reviews</h2>';
+    if(reviews.length === 0){
+        reviewsList.innerHTML += '<p>No reviews yet.</p>';
+        return;
+    }
+
+    reviews.forEach(r => {
+        const div = document.createElement('div');
+        div.className = 'review-card';
+        div.innerHTML = `
+            <strong>${r.busName}</strong>
+            <div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+            <p>${r.feedback}</p>
+            <small>${r.date}</small>
+        `;
+        reviewsList.appendChild(div);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', displayReviews);
+</script>
+
+</body>
+</html>

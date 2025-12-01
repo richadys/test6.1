@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Bookings – Ride On</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { font-family: 'Poppins', sans-serif; background: #f4f4f4; margin:0; padding:0; }
+.back-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    padding: 8px 14px;
+    background: #ffc107;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 1000;
+    font-weight: bold;
+}
+.back-btn:hover { background: #e0a800; }
+.booking-list { margin: 80px 20px 20px 20px; }
+.booking-card {
+    background: #fff;
+    border-radius: 6px;
+    padding: 12px;
+    margin: 10px 0;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+    position: relative;
+}
+.booking-card p { margin: 6px 0; }
+.cancel-btn, .contact-btn {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-right: 8px;
+}
+.cancel-btn { background: #dc3545; color: #fff; }
+.cancel-btn:hover { background: #c82333; }
+.contact-btn { background: #007bff; color: #fff; }
+.contact-btn:hover { background: #0069d9; }
+</style>
+</head>
+<body>
+
+<button class="back-btn" onclick="goBack()">← Back</button>
+
+<header class="topbar">
+    <h1>My Bookings</h1>
+</header>
+
+<section class="booking-list" id="booking-list">
+    <!-- Bookings will appear here -->
+</section>
+
+<script>
+// Go back function
+function goBack() {
+    if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        window.location.href = 'index.html';
+    }
+}
+
+const userName = localStorage.getItem("userName") || "Guest";
+
+// Load bookings
+function loadBookings() {
+    const bookingList = document.getElementById("booking-list");
+    bookingList.innerHTML = "";
+
+    let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+    const userBookings = bookings.filter(b => b.user === userName);
+
+    if(userBookings.length === 0){
+        bookingList.innerHTML = "<p>You have no bookings yet.</p>";
+        return;
+    }
+
+    userBookings.forEach((b, index) => {
+        const card = document.createElement("div");
+        card.classList.add("booking-card");
+        card.innerHTML = `
+            <h3>${b.busName}</h3>
+            <p><strong>Owner:</strong> ${b.owner}</p>
+            <p><strong>Route:</strong> ${b.route}</p>
+            <p><strong>Price:</strong> ${b.price} ${b.currency}</p>
+            <p><strong>Date:</strong> ${b.date}</p>
+        `;
+
+        // Cancel button
+        const cancelBtn = document.createElement("button");
+        cancelBtn.classList.add("cancel-btn");
+        cancelBtn.textContent = "Cancel";
+        cancelBtn.addEventListener("click", () => {
+            if(confirm(`Are you sure you want to cancel ${b.busName}?`)){
+                bookings = bookings.filter(booking => !(booking.user === userName && booking.busName === b.busName && booking.date === b.date));
+                localStorage.setItem("bookings", JSON.stringify(bookings));
+                loadBookings();
+            }
+        });
+        card.appendChild(cancelBtn);
+
+        // Contact Owner button
+        const contactBtn = document.createElement("button");
+        contactBtn.classList.add("contact-btn");
+        contactBtn.textContent = "Contact Owner";
+        contactBtn.addEventListener("click", () => {
+            // Redirect with bus and owner info
+            const url = `contact.html?owner=${encodeURIComponent(b.owner)}&busName=${encodeURIComponent(b.busName)}`;
+            window.location.href = url;
+        });
+        card.appendChild(contactBtn);
+
+        bookingList.appendChild(card);
+    });
+}
+
+// Automatically add booking if coming from Our Cars page
+const params = new URLSearchParams(window.location.search);
+const busName = params.get('busName');
+const owner = params.get('owner');
+const route = params.get('route');
+const price = params.get('price');
+const currency = params.get('currency');
+const date = new Date().toLocaleDateString();
+
+if(busName && owner){
+    let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+    // Avoid duplicates for same day
+    if(!bookings.some(b => b.user === userName && b.busName === busName && b.date === date)){
+        bookings.push({ user: userName, busName, owner, route, price, currency, date });
+        localStorage.setItem("bookings", JSON.stringify(bookings));
+        alert(`Booking confirmed for ${busName}`);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadBookings);
+</script>
+
+</body>
+</html>

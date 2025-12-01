@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Referral Program – Ride On</title>
+<link rel="stylesheet" href="style.css">
+<style>
+    /* Back Button */
+    .back-btn {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        padding: 10px 16px;
+        background: #ffc107;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 1000;
+        transition: background 0.2s;
+    }
+    .back-btn:hover { background: #e0a800; }
+
+    /* Container */
+    .container {
+        max-width: 500px;
+        margin: 100px auto 20px auto;
+        padding: 0 16px;
+    }
+
+    /* Content Section */
+    .content-section {
+        background: #f8f9fa;
+        padding: 24px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+    }
+
+    .content-section h1 {
+        margin-bottom: 16px;
+        color: #ff004f;
+    }
+
+    .content-section p {
+        font-size: 16px;
+        color: #333;
+        margin-bottom: 20px;
+    }
+
+    /* Referral Input */
+    .referral-box {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .content-section input {
+        width: 60%;
+        padding: 12px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+        text-align: center;
+        cursor: pointer;
+        background: #e9ecef;
+    }
+
+    .content-section button {
+        padding: 12px 20px;
+        background: #28a745;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background 0.2s;
+    }
+
+    .content-section button:hover { background: #218838; }
+
+    /* Copy message */
+    #copy-msg {
+        color: #28a745;
+        font-weight: bold;
+        margin-top: 12px;
+        font-size: 14px;
+    }
+
+    /* Responsive */
+    @media(max-width: 480px){
+        .content-section input {
+            width: 100%;
+        }
+        .content-section button {
+            width: 100%;
+        }
+        .referral-box { flex-direction: column; }
+    }
+</style>
+</head>
+<body>
+
+<a href="home.html" class="back-btn">← Back</a>
+
+<div class="container">
+    <section class="content-section">
+        <h1>🤝 Referral Program</h1>
+        <p>Invite friends and earn discounts on your bookings! Share your referral code to get rewards.</p>
+
+        <div class="referral-box">
+            <input type="text" id="referral-code" value="REF123" readonly>
+            <button onclick="copyReferral()">Copy Code</button>
+            <button onclick="shareReferral()">Share</button>
+        </div>
+
+        <p id="copy-msg"></p>
+    </section>
+</div>
+
+<script>
+// Copy referral code
+function copyReferral() {
+    const code = document.getElementById('referral-code').value;
+    navigator.clipboard.writeText(code).then(() => {
+        const msg = document.getElementById('copy-msg');
+        msg.innerText = "Referral code copied: " + code;
+        setTimeout(() => msg.innerText = "", 3000);
+    }).catch(() => {
+        alert("Failed to copy referral code.");
+    });
+}
+
+// Share referral code using Web Share API if available
+function shareReferral() {
+    const code = document.getElementById('referral-code').value;
+    if (navigator.share) {
+        navigator.share({
+            title: 'Ride On Referral Code',
+            text: `Use my referral code "${code}" to get discounts on Ride On bookings!`,
+            url: window.location.href
+        }).catch(err => console.log('Error sharing:', err));
+    } else {
+        alert("Sharing not supported. You can copy the code manually.");
+    }
+}
+</script>
+
+</body>
+</html>

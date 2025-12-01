@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications</title>
+<link rel="stylesheet" href="style.css">
+<style>
+    /* Back button */
+    .back-btn {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        padding: 10px 16px;
+        background: #ffc107;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        z-index: 1000;
+    }
+    .back-btn:hover { background: #e0a800; }
+
+    .container { padding: 16px; }
+
+    .notification-card {
+        background: white;
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .notification-card p { margin: 0; font-size: 14px; }
+    .notification-card small { color: #555; font-size: 12px; display: block; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<button class="back-btn" onclick="goBack()">← Back</button>
+
+<header class="page-header">
+    <h1>🔔 Notifications</h1>
+</header>
+
+<div class="container" id="notification-list">
+    <p>Loading notifications...</p>
+</div>
+
+<script>
+function goBack() {
+    if(window.history.length > 1) window.history.back();
+    else window.location.href = 'home.html';
+}
+
+function displayNotifications() {
+    const notifications = JSON.parse(localStorage.getItem('notifications')) || [];
+    const list = document.getElementById('notification-list');
+    list.innerHTML = '';
+
+    if(notifications.length === 0){
+        list.innerHTML = '<p>No notifications yet.</p>';
+        return;
+    }
+
+    notifications.forEach(n => {
+        const card = document.createElement('div');
+        card.className = 'notification-card';
+        card.innerHTML = `<p>${n.message}</p><small>${n.date}</small>`;
+        list.appendChild(card);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', displayNotifications);
+</script>
+
+</body>
+</html>

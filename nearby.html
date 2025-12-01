@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nearby Buses – Ride On</title>
+<link rel="stylesheet" href="style.css">
+<style>
+    body { font-family: 'Poppins', sans-serif; background: #f4f4f4; margin: 0; }
+
+    .back-btn {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        padding: 10px 16px;
+        background: #ffc107;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        z-index: 1000;
+    }
+    .back-btn:hover { background: #e0a800; }
+
+    .container { padding: 16px; max-width: 800px; margin: 80px auto 20px; }
+
+    header.page-header { text-align: center; margin-bottom: 20px; }
+    header.page-header h1 { font-size: 28px; color: #ff004f; }
+
+    .bus-card {
+        background: #fff;
+        padding: 16px;
+        margin-bottom: 16px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .bus-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+
+    .bus-card h3 { margin: 0 0 6px 0; color: #0059ff; }
+    .bus-card p { margin: 4px 0; font-size: 14px; color: #333; }
+    .bus-card button {
+        margin-top: 8px;
+        padding: 8px 12px;
+        border: none;
+        border-radius: 6px;
+        background: #ff004f;
+        color: #fff;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+    .bus-card button:hover { background: #c9003e; }
+</style>
+</head>
+<body>
+
+<button class="back-btn" onclick="goBack()">← Back</button>
+
+<header class="page-header">
+    <h1>📍 Nearby Buses</h1>
+</header>
+
+<div class="container" id="nearby-list">
+    <p>Loading nearby buses...</p>
+</div>
+
+<script>
+function goBack() {
+    if(window.history.length > 1) window.history.back();
+    else window.location.href = 'home.html';
+}
+
+// Haversine formula to calculate distance in km
+function getDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371; // Earth radius in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return (R * c).toFixed(2);
+}
+
+function getNearbyBuses() {
+    const list = document.getElementById('nearby-list');
+    list.innerHTML = '';
+
+    if (!navigator.geolocation) {
+        list.innerHTML = "<p>Geolocation is not supported by your browser.</p>";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(position => {
+        const { latitude, longitude } = position.coords;
+        const buses = JSON.parse(localStorage.getItem('buses')) || [];
+
+        if(buses.length === 0){
+            list.innerHTML = "<p>No buses available nearby.</p>";
+            return;
+        }
+
+        // Sort buses by distance
+        buses.forEach(bus => {
+            bus.distance = bus.latitude && bus.longitude ? getDistance(latitude, longitude, bus.latitude, bus.longitude) : null;
+        });
+        buses.sort((a,b) => (a.distance || 9999) - (b.distance || 9999));
+
+        buses.forEach(bus => {
+            const distanceText = bus.distance ? `${bus.distance} km` : 'N/A';
+            const card = document.createElement('div');
+            card.className = 'bus-card';
+            card.innerHTML = `
+                <h3>${bus.name}</h3>
+                <p><strong>Route:</strong> ${bus.route}</p>
+                <p><strong>Contact:</strong> ${bus.contact}</p>
+                <p><strong>Distance:</strong> ${distanceText}</p>
+                <button onclick="bookBus('${encodeURIComponent(bus.name)}','${encodeURIComponent(bus.contact)}','${encodeURIComponent(bus.route)}','${bus.price}','${bus.currency}')">Book Now</button>
+            `;
+            list.appendChild(card);
+        });
+    }, err => {
+        list.innerHTML = "<p>Unable to retrieve your location.</p>";
+    });
+}
+
+// Open booking page with bus details
+function bookBus(name, contact, route, price, currency) {
+    const url = `my-booking.html?busName=${name}&owner=${contact}&route=${route}&price=${price}&currency=${currency}`;
+    window.location.href = url;
+}
+
+document.addEventListener('DOMContentLoaded', getNearbyBuses);
+</script>
+
+</body>
+</html>

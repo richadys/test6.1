@@ -1,0 +1,332 @@
+/* =========================
+   Global Reset & Root Variables
+========================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+:root {
+    --primary: #007bff;
+    --primary-hover: #0069d9;
+    --background: #eef2ff;
+    --text: #0b1a2b;
+    --card-bg: #fff;
+    --border: #bbb;
+
+    /* Dark Mode */
+    --background-dark: #181818;
+    --card-bg-dark: #222;
+    --text-dark: #eee;
+    --border-dark: #444;
+}
+
+/* =========================
+   Body & Global
+========================= */
+html, body {
+    height: 100%;
+    background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+body.dark {
+    background: var(--background-dark);
+    color: var(--text-dark);
+}
+
+/* =========================
+   Layout & Container
+========================= */
+.container {
+    padding: 80px 10%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* =========================
+   Header & Navbar
+========================= */
+#header {
+    width: 100%;
+    height: 100vh;
+    background-image: url(images/BGI.jpg);
+    background-position: center;
+    background-size: cover;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    z-index: 100;
+}
+
+.logo, .logo-img {
+    height: 80px;
+    width: auto;
+    object-fit: contain;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.logo:hover, .logo-img:hover { transform: scale(1.08); }
+
+@media (max-width: 600px) {
+    .logo, .logo-img { height: 48px; }
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    gap: 20px;
+    transition: max-height 0.4s ease;
+    overflow: hidden;
+}
+
+nav ul li a {
+    color: #080808;
+    text-decoration: none;
+    font-size: 18px;
+    position: relative;
+}
+
+nav ul li a::after {
+    content: "";
+    width: 0;
+    height: 3px;
+    background: #ff004f;
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    transition: 0.5s;
+}
+
+nav ul li a:hover::after { width: 100%; }
+
+.hamburger {
+    display: none;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    user-select: none;
+}
+
+@media (max-width: 768px) {
+    .hamburger { display: block; }
+
+    nav ul {
+        width: 100%;
+        flex-direction: column;
+        background: rgba(0,0,0,0.85);
+        border-radius: 10px;
+        margin-top: 10px;
+        max-height: 0;
+    }
+
+    nav ul.show { max-height: 350px; }
+
+    nav ul li {
+        text-align: center;
+        margin: 12px 0;
+    }
+
+    nav ul li a { font-size: 20px; padding: 10px; display: block; }
+}
+
+/* =========================
+   Topbar
+========================= */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: linear-gradient(90deg,#0059ff,#2b9bff);
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* =========================
+   Header Text
+========================= */
+.header-text {
+    margin-top: 100px;
+    font-size: 30px;
+    text-align: center;
+}
+
+.header-text h1 {
+    font-size: 60px;
+    margin-top: 80px;
+}
+
+.header-text h1 span { color: #ff004f; }
+
+/* =========================
+   Buttons
+========================= */
+button, .btn {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    border: 0;
+    font-weight: 600;
+    transition: 0.2s;
+}
+button:hover, .btn:hover { background: var(--primary-hover); }
+
+/* Back Button */
+.back-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    background: #ffc107;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 1000;
+    transition: .2s;
+}
+.back-btn:hover { background: #e0a800; }
+
+/* =========================
+   Page Headers
+========================= */
+.page-header {
+    text-align: center;
+    padding: 80px 20px 30px;
+    background: #ffffff;
+    border-bottom: 1px solid #ddd;
+}
+
+.page-header h1 { font-size: 28px; color: #007bff; }
+
+/* =========================
+   Content Sections
+========================= */
+.content-section {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    animation: fadeSlideUp 0.6s ease;
+}
+
+/* =========================
+   Forms & Inputs
+========================= */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+label { font-weight: bold; }
+
+input, textarea, select {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fafafa;
+    width: 100%;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: var(--primary);
+    background: white;
+    outline: none;
+}
+
+/* =========================
+   Bus Cards
+========================= */
+.bus-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+}
+
+.bus-card {
+    background: var(--card-bg);
+    padding: 14px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(16,36,55,0.06);
+    transition: .12s ease;
+}
+
+.bus-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(16,36,55,0.10);
+}
+
+/* =========================
+   Reviews
+========================= */
+.review-card {
+    background: #f8f9fa;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 8px 0;
+}
+
+/* =========================
+   Notifications
+========================= */
+#notification-list div {
+    background: #e9f5ff;
+    border-left: 4px solid var(--primary);
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+}
+
+/* =========================
+   Success Popup
+========================= */
+.success-popup {
+    position: fixed;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #28a745;
+    color: white;
+    padding: 14px 24px;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: .4s;
+    z-index: 2000;
+}
+.success-popup.show { top: 20px; }
+
+/* =========================
+   Animations
+========================= */
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================
+   Responsive
+========================= */
+@media (max-width: 768px) {
+    .page-header h1 { font-size: 22px; }
+    .content-section { margin: 12px; padding: 16px; }
+    input, textarea, select { font-size: 15px; padding: 10px; }
+    button { font-size: 15px; }
+}

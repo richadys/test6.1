@@ -1,0 +1,32 @@
+[
+    {
+        "name": "VIP Express",
+        "route": "Accra → Kumasi",
+        "price": "120 GHC",
+        "owner": "Owusu Transport"
+    },
+    {
+        "name": "City Connect",
+        "route": "Accra → Cape Coast",
+        "price": "80 GHC",
+        "owner": "Isaac Ventures"
+    },
+    {
+        "name": "STC Deluxe",
+        "route": "Accra → Tamale",
+        "price": "300 GHC",
+        "owner": "Jeff STC"
+    },
+    {
+        "name": "STC Premium",
+        "route": "Accra → Tamale",
+        "price": "300 GHC",
+        "owner": "Opare STC"
+    },
+    {
+        "name": "City Shuttle",
+        "route": "Accra → Cape Coast",
+        "price": "80 GHC",
+        "owner": "Jason  Ventures"
+    }
+]

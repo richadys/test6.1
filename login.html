@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login - Ride On</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+
+<style>
+/* Back Button */
+.back-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    padding: 8px 14px;
+    background: #ff004f;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 1000;
+    font-weight: bold;
+}
+.back-btn:hover { background: #c9003e; }
+
+/* Background */
+body.login-bg {
+    background: #080808;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    flex-direction: column;
+    padding: 20px;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Login Box */
+.login-box {
+    background: #262626;
+    padding: 30px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(255, 0, 79, 0.3);
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+.tabs button {
+    width: 48%;
+    padding: 10px;
+    background: #ff004f;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+}
+.tabs button:hover {
+    background: #c9003e;
+}
+
+/* Inputs */
+.login-box input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: none;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 16px;
+}
+
+/* Buttons */
+.login-box button.action-btn {
+    width: 100%;
+    padding: 12px;
+    background: #ff004f;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    margin-top: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: 0.3s;
+}
+.login-box button.action-btn:hover { background: #c9003e; }
+
+#login-msg, #create-msg {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #61b752;
+}
+#error-msg {
+    color: #ff5555;
+}
+</style>
+</head>
+
+<body class="login-bg">
+
+<!-- Back Button -->
+<button class="back-btn" id="universal-back-btn">← Back</button>
+
+<div class="login-box">
+    <h2>Welcome to Ride On</h2>
+    <p>Create an account or login</p>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button onclick="showCreate()">Create Account</button>
+        <button onclick="showLogin()">Login</button>
+    </div>
+
+    <!-- CREATE ACCOUNT -->
+    <div id="create-box">
+        <input type="text" id="newName" placeholder="Enter Full Name">
+        <input type="password" id="newPassword" placeholder="Create Password">
+        <button class="action-btn" onclick="createAccount()">Create Account</button>
+        <p id="create-msg"></p>
+        <p id="error-msg"></p>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-box" style="display:none;">
+        <input type="text" id="loginName" placeholder="Enter Name">
+        <input type="password" id="loginPassword" placeholder="Enter Password">
+        <button class="action-btn" onclick="login()">Login</button>
+        <p id="login-msg"></p>
+        <p id="error-msg-login"></p>
+    </div>
+</div>
+
+<script>
+// Back Button
+const backBtn = document.getElementById('universal-back-btn');
+backBtn.addEventListener('click', () => {
+    if (document.referrer && !document.referrer.includes('login.html')) {
+        window.history.back();
+    } else {
+        window.location.href = 'index.html';
+    }
+});
+
+// Tab switching
+function showCreate() {
+    document.getElementById("create-box").style.display = "block";
+    document.getElementById("login-box").style.display = "none";
+    clearMessages();
+}
+function showLogin() {
+    document.getElementById("create-box").style.display = "none";
+    document.getElementById("login-box").style.display = "block";
+    clearMessages();
+}
+function clearMessages() {
+    document.getElementById("create-msg").innerText = '';
+    document.getElementById("login-msg").innerText = '';
+    document.getElementById("error-msg").innerText = '';
+    document.getElementById("error-msg-login").innerText = '';
+}
+
+// Account creation
+function createAccount() {
+    const name = document.getElementById("newName").value.trim();
+    const pass = document.getElementById("newPassword").value.trim();
+    if (!name || !pass) {
+        document.getElementById("error-msg").innerText = "Please fill in all fields";
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    if (users.some(u => u.name === name)) {
+        document.getElementById("error-msg").innerText = "User already exists";
+        return;
+    }
+
+    users.push({ name, password: pass });
+    localStorage.setItem("users", JSON.stringify(users));
+    localStorage.setItem("userName", name);
+    localStorage.setItem("userPassword", pass);
+    document.getElementById("create-msg").innerText = "Account created! Redirecting...";
+    setTimeout(() => window.location.href = "home.html", 1200);
+}
+
+// Login
+function login() {
+    const name = document.getElementById("loginName").value.trim();
+    const pass = document.getElementById("loginPassword").value.trim();
+    if (!name || !pass) {
+        document.getElementById("error-msg-login").innerText = "Please fill in all fields";
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    const user = users.find(u => u.name === name && u.password === pass);
+    if (!user) {
+        document.getElementById("error-msg-login").innerText = "Invalid name or password";
+        return;
+    }
+
+    localStorage.setItem("userName", name);
+    localStorage.setItem("userPassword", pass);
+    document.getElementById("login-msg").innerText = "Login successful! Redirecting...";
+    setTimeout(() => window.location.href = "home.html", 1200);
+}
+
+// Auto login if already saved
+if (localStorage.getItem("userName") && localStorage.getItem("userPassword")) {
+    window.location.href = "home.html";
+}
+</script>
+
+</body>
+</html>
